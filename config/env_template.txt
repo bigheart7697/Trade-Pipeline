@@ -1,0 +1,89 @@
+# Trade Pipeline Configuration
+# Copy this file to .env in the project root and fill in your values
+# NEVER commit .env to version control
+
+# =============================================================================
+# Interactive Brokers (IBKR) Settings
+# =============================================================================
+# TWS Ports: 7497 (paper), 7496 (live)
+# Gateway Ports: 4002 (paper), 4001 (live)
+IBKR_HOST=127.0.0.1
+IBKR_PORT=7497
+IBKR_CLIENT_ID=1
+IBKR_ACCOUNT=
+IBKR_READONLY=false
+IBKR_TIMEOUT=20.0
+
+# =============================================================================
+# PostgreSQL Database Settings
+# =============================================================================
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=your_secure_password_here
+DB_NAME=trading
+DB_MIN_POOL_SIZE=5
+DB_MAX_POOL_SIZE=20
+DB_SSL_MODE=prefer
+
+# =============================================================================
+# Logging Settings
+# =============================================================================
+# Levels: TRACE, DEBUG, INFO, SUCCESS, WARNING, ERROR, CRITICAL
+LOG_LEVEL=INFO
+LOG_FORMAT={time:YYYY-MM-DD HH:mm:ss.SSS} | {level:<8} | {name}:{function}:{line} | {message}
+LOG_ROTATION=100 MB
+LOG_RETENTION=30 days
+LOG_COMPRESSION=gz
+LOG_SERIALIZE=false
+
+# =============================================================================
+# Trading Settings
+# =============================================================================
+# Environment: development, staging, production
+TRADING_ENVIRONMENT=development
+TRADING_MAX_POSITION_SIZE=10000.0
+TRADING_MAX_DAILY_LOSS=1000.0
+TRADING_ENABLE_TRADING=false
+TRADING_PAPER_TRADING=true
+
+# =============================================================================
+# Application Settings
+# =============================================================================
+APP_NAME=trade-pipeline
+DEBUG=false
+
+# =============================================================================
+# Corporate Actions Monitoring
+# =============================================================================
+# Daily check time (24-hour format)
+CORP_ACTIONS_CHECK_TIME_HOUR=8
+CORP_ACTIONS_CHECK_TIME_MINUTE=0
+# Hours to pause trading after split detection
+CORP_ACTIONS_PAUSE_DURATION_HOURS=24
+# Days ahead to look for corporate actions
+CORP_ACTIONS_DAYS_AHEAD=7
+# Path to persist paused symbols
+CORP_ACTIONS_PAUSED_SYMBOLS_PATH=data/paused_symbols.json
+# Data sources (enable one or both)
+CORP_ACTIONS_USE_YFINANCE=true
+CORP_ACTIONS_USE_IBKR=false
+
+# =============================================================================
+# Notification Settings (Email)
+# =============================================================================
+NOTIFY_EMAIL_ENABLED=false
+NOTIFY_SMTP_HOST=smtp.gmail.com
+NOTIFY_SMTP_PORT=587
+NOTIFY_SMTP_USER=your_email@gmail.com
+NOTIFY_SMTP_PASSWORD=your_app_specific_password
+NOTIFY_EMAIL_RECIPIENTS=alerts@yourcompany.com,trader@yourcompany.com
+NOTIFY_EMAIL_FROM=trading-alerts@yourcompany.com
+
+# =============================================================================
+# Notification Settings (Slack)
+# =============================================================================
+NOTIFY_SLACK_ENABLED=false
+NOTIFY_SLACK_WEBHOOK_URL=https://hooks.slack.com/services/YOUR/WEBHOOK/URL
+NOTIFY_SLACK_CHANNEL=#trading-alerts
+

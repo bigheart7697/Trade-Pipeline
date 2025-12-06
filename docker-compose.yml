@@ -1,0 +1,170 @@
+# =============================================================================
+# Trade Pipeline - Full Stack Docker Compose
+# =============================================================================
+# Services:
+#   - db: TimescaleDB (PostgreSQL with time-series extensions)
+#   - ib-gateway: Interactive Brokers Gateway
+#   - bot: Trading bot application
+#   - dashboard: Streamlit monitoring dashboard
+# =============================================================================
+
+services:
+  # ===========================================================================
+  # Service 1: TimescaleDB Database
+  # ===========================================================================
+  db:
+    image: timescale/timescaledb:latest-pg14
+    container_name: trading-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: ${DB_NAME:-trading}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data/ibkr_db:/var/lib/postgresql/data
+      - ./src/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - trading-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-trading}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ===========================================================================
+  # Service 1.5: Redis Cache (The "Speed" Layer)
+  # ===========================================================================
+  redis:
+    image: redis:alpine
+    container_name: trading-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - trading-net
+
+  # ===========================================================================
+  # Service 2: Interactive Brokers Gateway
+  # ===========================================================================
+  ib-gateway:
+    image: gnzsnz/ib-gateway:latest
+    container_name: trading-ib-gateway
+    restart: unless-stopped
+    environment:
+      TWS_USERID: ${TWS_USERID:?TWS_USERID is required}
+      TWS_PASSWORD: ${TWS_PASSWORD:?TWS_PASSWORD is required}
+      TRADING_MODE: ${TRADING_MODE:-paper}
+      TWS_ACCEPT_INCOMING: "all"
+      READ_ONLY_API: ${IBKR_READONLY:-false}
+      VNC_SERVER_PASSWORD: ${VNC_PASSWORD:-}
+    volumes:
+      - ./data/ib-gateway:/home/ibgateway/Jts
+    networks:
+      - trading-net
+    # Port 4001 exposed only to internal network (not to host)
+    expose:
+      - "4001"
+      - "4002"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 4001 || nc -z localhost 4002 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ===========================================================================
+  # Service 3: Trading Bot
+  # ===========================================================================
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: trading-bot
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      ib-gateway:
+        condition: service_healthy
+    environment:
+      # IBKR connection (internal network)
+      IBKR_HOST: ib-gateway
+      IBKR_PORT: 4001
+      IBKR_CLIENT_ID: ${IBKR_CLIENT_ID:-1}
+      IBKR_ACCOUNT: ${IBKR_ACCOUNT:-}
+      IBKR_READONLY: ${IBKR_READONLY:-false}
+      IBKR_TIMEOUT: ${IBKR_TIMEOUT:-20.0}
+      # Database connection (internal network)
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-trading}
+      # Redis (optional)
+      REDIS_URL: ${REDIS_URL:-}
+      RISK_REDIS_URL: ${RISK_REDIS_URL:-}
+      # Trading settings
+      TRADING_ENVIRONMENT: ${TRADING_ENVIRONMENT:-development}
+      TRADING_MAX_POSITION_SIZE: ${TRADING_MAX_POSITION_SIZE:-10000.0}
+      TRADING_MAX_DAILY_LOSS: ${TRADING_MAX_DAILY_LOSS:-1000.0}
+      TRADING_ENABLE_TRADING: ${TRADING_ENABLE_TRADING:-false}
+      TRADING_PAPER_TRADING: ${TRADING_PAPER_TRADING:-true}
+      # Logging
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    networks:
+      - trading-net
+
+  # ===========================================================================
+  # Service 4: Streamlit Dashboard
+  # ===========================================================================
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: trading-dashboard
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Database connection (internal network)
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-trading}
+      # Redis (optional, for risk state monitoring)
+      REDIS_URL: ${REDIS_URL:-}
+      RISK_REDIS_URL: ${RISK_REDIS_URL:-}
+    ports:
+      - "8501:8501"
+    networks:
+      - trading-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8501/_stcore/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  trading-net:
+    driver: bridge
+    name: trading-net
+
+# =============================================================================
+# Volumes (optional explicit declaration)
+# =============================================================================
+volumes:
+  ibkr_db_data:
+    driver: local
+

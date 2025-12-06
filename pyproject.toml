@@ -1,0 +1,118 @@
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "trade-pipeline"
+version = "0.1.0"
+description = "High-frequency algorithmic trading system with IBKR connectivity"
+authors = ["Your Name <your.email@example.com>"]
+readme = "README.md"
+license = "MIT"
+packages = [{ include = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+ib_insync = "^0.9.86"
+asyncpg = "^0.29.0"
+pydantic = "^2.5.0"
+pydantic-settings = "^2.1.0"
+numpy = "^1.26.0"
+pandas = "^2.1.0"
+pandera = "^0.18.0"
+loguru = "^0.7.2"
+python-dotenv = "^1.0.0"
+sdnotify = "^0.3.2"
+yfinance = "^0.2.36"
+prometheus-client = "^0.19.0"
+jinja2 = "^3.1.2"
+redis = { version = "^5.0.0", optional = true }
+weasyprint = { version = "^60.0", optional = true }
+streamlit = { version = "^1.29.0", optional = true }
+plotly = { version = "^5.18.0", optional = true }
+psycopg2-binary = { version = "^2.9.9", optional = true }
+
+[tool.poetry.extras]
+redis = ["redis"]
+pdf = ["weasyprint"]
+dashboard = ["streamlit", "plotly", "psycopg2-binary", "redis"]
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.0"
+pytest-asyncio = "^0.23.0"
+pytest-cov = "^4.1.0"
+mypy = "^1.7.0"
+ruff = "^0.1.6"
+pandas-stubs = "^2.1.0"
+types-python-dateutil = "^2.8.19"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+extra_checks = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = [
+    "ib_insync.*",
+    "asyncpg.*",
+    "redis.*",
+    "pandera.*",
+    "sdnotify.*",
+    "yfinance.*",
+    "weasyprint.*",
+    "pdfkit.*",
+]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+    "ARG",    # flake8-unused-arguments
+    "SIM",    # flake8-simplify
+    "TCH",    # flake8-type-checking
+    "PTH",    # flake8-use-pathlib
+    "RUF",    # Ruff-specific rules
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+]
+
+[tool.ruff.isort]
+known-first-party = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+

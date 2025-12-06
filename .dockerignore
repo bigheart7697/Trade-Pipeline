@@ -1,0 +1,82 @@
+# Git
+.git
+.gitignore
+
+# Python artifacts
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv
+venv/
+ENV/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.cursor/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Logs (don't include local logs in image)
+logs/
+*.log
+
+# Environment files (secrets should never be in image)
+.env
+.env.*
+*.env
+config/env_template.txt
+
+# Tests (not needed in production image)
+tests/
+pytest.ini
+
+# Scripts (not needed in production image)
+scripts/
+
+# Docker files
+Dockerfile*
+docker-compose*
+.docker/
+
+# OS files
+.DS_Store
+Thumbs.db
+

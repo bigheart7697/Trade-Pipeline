@@ -1,0 +1,50 @@
+# =============================================================================
+# Docker Compose Environment Variables
+# =============================================================================
+# Copy this file to .env in the project root and fill in your values
+# NEVER commit .env to version control!
+
+# =============================================================================
+# Interactive Brokers Gateway Credentials (REQUIRED)
+# =============================================================================
+TWS_USERID=your_ibkr_username
+TWS_PASSWORD=your_ibkr_password
+TRADING_MODE=paper
+# VNC_PASSWORD=optional_vnc_password
+
+# =============================================================================
+# Database Configuration
+# =============================================================================
+DB_USER=postgres
+DB_PASSWORD=your_secure_db_password
+DB_NAME=trading
+
+# =============================================================================
+# IBKR Connection Settings
+# =============================================================================
+IBKR_CLIENT_ID=1
+IBKR_ACCOUNT=
+IBKR_READONLY=false
+IBKR_TIMEOUT=20.0
+
+# =============================================================================
+# Trading Settings
+# =============================================================================
+TRADING_ENVIRONMENT=development
+TRADING_MAX_POSITION_SIZE=10000.0
+TRADING_MAX_DAILY_LOSS=1000.0
+TRADING_ENABLE_TRADING=false
+TRADING_PAPER_TRADING=true
+
+# =============================================================================
+# Logging
+# =============================================================================
+LOG_LEVEL=INFO
+
+# =============================================================================
+# Redis (Optional - for risk state caching)
+# =============================================================================
+# Uncomment and configure if using Redis
+# REDIS_URL=redis://redis:6379/0
+# RISK_REDIS_URL=redis://redis:6379/0
+
